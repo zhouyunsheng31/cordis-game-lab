@@ -1,0 +1,90 @@
+# Daily Core 应用配置树
+# 每一行是一个插件声明：id 唯一，name 是包名或相对路径，config 是插件配置。
+
+# 日志：框架日志服务 + 控制台输出
+- id: logger
+  name: '@cordisjs/logger'
+
+- id: logger-console
+  name: '@cordisjs/logger-console'
+
+# 环境变量：读取 .env / .env.local / .env.{mode} / .env.{mode}.local（process.env 优先）
+- id: env
+  name: '@cordisjs/env'
+
+- id: timer
+  name: '@cordisjs/timer'
+
+- id: http
+  name: '@cordisjs/http'
+
+- id: http-socks
+  name: '@cordisjs/http-socks'
+
+- id: server
+  name: '@cordisjs/server'
+  config:
+    port: 3140
+
+- id: server-acl
+  name: '@cordisjs/server-acl'
+  config:
+    allowedHosts: true
+
+- id: package-manager
+  name: '@cordisjs/package-manager'
+
+# 静态文件托管：按需启用，root 相对仓库根目录
+- id: server-static
+  name: '@cordisjs/server-static'
+  disabled: true
+  config:
+    root: './public'
+
+# HTTP 反向代理：按需启用，target 为上游前缀
+- id: server-proxy
+  name: '@cordisjs/server-proxy'
+  disabled: true
+  config:
+    target: 'http://127.0.0.1:8080/'
+
+# POST/WebSocket 回显：按需启用
+- id: server-echo
+  name: '@cordisjs/server-echo'
+  disabled: true
+
+# CLI 服务 + run 命令：按需启用
+- id: cli
+  name: '@cordisjs/cli'
+  disabled: true
+
+- id: cli-cordis
+  name: '@cordisjs/cli-cordis'
+  disabled: true
+  config:
+    path: ./cordis.yml
+    daemon:
+      enabled: false
+
+# 内存文件系统（测试/无磁盘环境用；启用时替代 fs-node）
+- id: fs-memory
+  name: '@cordisjs/fs-memory'
+  disabled: true
+
+# 示例插件：提供 hello 服务、挂事件、注册可逆副作用
+- id: hello
+  name: './plugins/hello.js'
+  config:
+    greeting: Cheems
+
+# 热重载默认关闭。开发时把 disabled 改为 false，
+# 并确保安装了 node-addon-require-builtin。
+- id: hmr
+  name: '@cordisjs/hmr'
+  disabled: true
+  config:
+    watch:
+      enabled: true
+      files:
+        - plugins
+        - cordis.yml

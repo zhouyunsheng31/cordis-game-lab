@@ -1,0 +1,42 @@
+{
+  "name": "cordis-game-lab",
+  "version": "0.1.0",
+  "description": "「一切皆插件」游戏制作研究实验 — 基于 Cordis 4 的网页游戏项目",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": "^22.19.0 || >=24.0.0"
+  },
+  "scripts": {
+    "start": "node src/main.js",
+    "dev": "node --watch src/main.js",
+    "test": "node --test test/smoke.test.js"
+  },
+  "dependencies": {
+    "@cordisjs/cli": "file:vendor/cli",
+    "@cordisjs/cli-cordis": "file:vendor/cli-cordis",
+    "@cordisjs/env": "file:vendor/env",
+    "@cordisjs/fs": "file:vendor/fs",
+    "@cordisjs/fs-memory": "file:vendor/fs-memory",
+    "@cordisjs/fs-node": "file:vendor/fs-node",
+    "@cordisjs/group": "file:vendor/group",
+    "@cordisjs/hmr": "file:vendor/hmr",
+    "@cordisjs/http": "file:vendor/http",
+    "@cordisjs/http-socks": "file:vendor/http-socks",
+    "@cordisjs/include": "file:vendor/include",
+    "@cordisjs/logger": "file:vendor/logger",
+    "@cordisjs/logger-console": "file:vendor/logger-console",
+    "@cordisjs/package-manager": "file:vendor/package-manager",
+    "@cordisjs/server": "file:vendor/server",
+    "@cordisjs/server-acl": "file:vendor/server-acl",
+    "@cordisjs/server-echo": "file:vendor/server-echo",
+    "@cordisjs/server-proxy": "file:vendor/server-proxy",
+    "@cordisjs/server-static": "file:vendor/server-static",
+    "@cordisjs/spec": "file:vendor/spec",
+    "@cordisjs/timer": "file:vendor/timer",
+    "cordis": "file:vendor/cordis",
+    "node-addon-require-builtin": "^0.1.0",
+    "undici": "^7.0.0"
+  }
+}
