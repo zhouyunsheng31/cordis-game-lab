@@ -78,6 +78,14 @@ Node 进程（src/main.js：Fs → NodeFs → Include('./cordis.yml')）
 
 更详细的设计与边界见 [`docs/architecture.md`](docs/architecture.md)。
 
+### 研究文档
+
+- [`docs/architecture.md`](docs/architecture.md)：架构、插件边界与扩展指南
+- [`docs/philosophy-and-prior-art.md`](docs/philosophy-and-prior-art.md)：「一切皆插件」在游戏制作中的含义、先例与边界（阶段一调研）
+- [`docs/evaluation-plan.md`](docs/evaluation-plan.md)：评估方案（假设 H1–H8、指标与实验步骤）
+- [`docs/evaluation-results.md`](docs/evaluation-results.md)：实测评估结果（2026-12-16）
+- [`docs/openui-vs-a2ui.md`](docs/openui-vs-a2ui.md)：生成式 UI 两条路线调研：OpenUI vs A2UI
+
 ## 插件清单
 
 配置全部在 `cordis.yml`；每一行都能单独 `disabled: true / false`。
