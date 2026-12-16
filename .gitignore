@@ -1,2 +1,4 @@
 .tmp-test-*/
 *.log
+.vercel
+node_modules/

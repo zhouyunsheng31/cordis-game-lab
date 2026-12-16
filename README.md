@@ -5,6 +5,9 @@
 
 **当前成果：Cordis Arena —— 一个由 Cordis 插件驱动的俯视角竞技场肉鸽（Roguelike）网页游戏。**
 
+- 服务端版：`npm start` → http://127.0.0.1:3140/
+- **浏览器版（纯前端，Cordis 直接跑在浏览器里）：https://cordis-arena.vercel.app/**
+
 ## 选型依据：为什么先做肉鸽
 
 按方妍（老板）的建议，网页游戏方案选为**肉鸽类**（roguelike / roguelite），这与「一切皆插件」很合拍：
@@ -34,6 +37,23 @@ ssh -L 3140:127.0.0.1:3140 root@<服务器地址>
 ```
 
 （也可以把 `cordis.yml` 里 `server.config.host` 改成 `0.0.0.0`，自行注意暴露风险。）
+
+### 浏览器版（纯前端，已部署）
+
+同一套 Cordis 插件也可以**完全在浏览器里运行**：Cordis 4 内核与 `plugins/*.js` 的游戏插件被 esbuild 打包成静态站点，不需要 Node 服务器和 WebSocket，也没有外部 CDN 依赖。
+
+- 在线地址：**https://cordis-arena.vercel.app/**（Vercel 项目 `cordis-arena`，公开访问）
+- 本地构建与预览：
+
+```bash
+npm install                 # 安装 esbuild（devDependencies）
+npm run build:browser       # 输出 browser/dist/
+python3 -m http.server 8080 -d browser/dist
+# 打开 http://127.0.0.1:8080/（URL 可加 ?seed=424242 固定种子）
+```
+
+- 玩法、插件清单与配置值同 `cordis.yml`（含 4 个静态 mod + 动态装卸 chaos、确定性种子）；浏览器版只把 `net` / `status` / `server` 换成 `browser/input.js`（键盘→`game:input`）与 `browser/render.js`（快照→Canvas/DOM），**游戏规则仍全部来自 `plugins/*.js`**。
+- 详细架构、与服务端版的区别、构建产物与部署步骤见 [`docs/browser-version.md`](docs/browser-version.md)。
 
 ### 怎么玩
 
@@ -76,11 +96,14 @@ Node 进程（src/main.js：Fs → NodeFs → Include('./cordis.yml')）
 - **客户端只做通用渲染与输入**：不认识具体插件。它从快照里读 `entities[].components.render` 画实体（支持 `circle / triangle / diamond / square / hex / star / ring`，以及 glow、stroke、spin、pulse、opacity、pointer、health 血条等通用字段），读 `hud[]` 画 HUD 条目，读 `choices[]` 画三选一卡牌，读 `plugins[]` 画插件面板，读 `fx[]` 播特效。**服务端新插件只要往世界状态里加实体 / HUD / 卡牌，网页无需改一行代码。**
 - **一切可逆**：插件用 `ctx.effect(...)` 注册 catalog 条目、循环系统、事件监听、路由、服务、实体清理；`cordis.yml` 里 `disabled: true` 就不装载，卸载时注册自动撤销。
 
-更详细的设计与边界见 [`docs/architecture.md`](docs/architecture.md)。
+- **浏览器版**：`browser/engine.js` 在页面里 `new Context()` 并按 `cordis.yml` 同款清单逐项 `ctx.use()`（Cordis 内核 + `@cordisjs/timer` + 同一批 `plugins/*.js`）；`browser/input.js` 写 `game:input`，`browser/render.js` 每帧读 `world.snapshot()` 绘制；`plugins/mods/chaos.js` 单独打成 `assets/mods/chaos.js` 供 `live-mods` 运行中动态 import。
+
+更详细的设计与边界见 [`docs/architecture.md`](docs/architecture.md)；浏览器版见 [`docs/browser-version.md`](docs/browser-version.md)。
 
 ### 研究文档
 
 - [`docs/architecture.md`](docs/architecture.md)：架构、插件边界与扩展指南
+- [`docs/browser-version.md`](docs/browser-version.md)：浏览器版（纯前端）架构、构建、部署与与服务端版的区别
 - [`docs/philosophy-and-prior-art.md`](docs/philosophy-and-prior-art.md)：「一切皆插件」在游戏制作中的含义、先例与边界（阶段一调研）
 - [`docs/evaluation-plan.md`](docs/evaluation-plan.md)：评估方案（假设 H1–H8、指标与实验步骤）
 - [`docs/evaluation-results.md`](docs/evaluation-results.md)：实测评估结果（2026-12-16）
@@ -205,8 +228,10 @@ ctx.inject(['game:upgrades'], (sub) => {
 ## 测试与验证
 
 ```bash
-npm test         # node --test test/*.test.js，共 18 个用例
-npm run verify   # 针对运行中的服务器做 HTTP + WebSocket 实测
+npm test              # node --test test/*.test.js，共 21 个用例
+npm run verify        # 针对运行中的服务器做 HTTP + WebSocket 实测
+npm run build:browser # 构建纯前端浏览器版到 browser/dist/
+npm run verify:browser # 可选：用 headless Chromium 验证本地 browser/dist（需 playwright）
 ```
 
 测试覆盖：
@@ -215,17 +240,18 @@ npm run verify   # 针对运行中的服务器做 HTTP + WebSocket 实测
 - **核心规则与确定性**（`test/game-core.test.js`）：相同种子 + 相同输入脚本逐帧快照完全一致（含升级与 reset）、移动与边界、刷怪与追踪 AI、碰撞扣血 / 无敌帧 / 死亡 / 最高分跨局保留 / reset、拾取 → 升级 → 暂停 → 选牌生效并恢复、自动射击击杀得分掉落；
 - **插件启停效果差异**（`test/mods.test.js`）：双倍敌人数量差、AI 开关位移差、护盾抵挡与回充 / 无护盾直接扣血、狂暴加速速度与刷新倍率、扇形弹幕 3 枚散射 vs 1 枚、升级卡池按 mod 扩展、HUD / 碰撞关闭效果；
 - **动态装卸**（`test/dynamic.test.js`）：运行中 `toggle('chaos')` 装载 / 卸载，catalog 登记可逆、生成的敌人被清理、卸载后不再刷出；
-- **HTTP + WebSocket 冒烟**（`test/server.test.js`）：真实 `cordis.yml` 随机端口启动，抓静态页面 / `client.js` / `style.css`、`/api/status` / `/api/snapshot`，WebSocket 初始快照、输入驱动移动、强制升级 → 三选一 → `choose` 恢复、死亡结算 → `restart` 新一局、`toggle-live` 动态模组。
+- **HTTP + WebSocket 冒烟**（`test/server.test.js`）：真实 `cordis.yml` 随机端口启动，抓静态页面 / `client.js` / `style.css`、`/api/status` / `/api/snapshot`，WebSocket 初始快照、输入驱动移动、强制升级 → 三选一 → `choose` 恢复、死亡结算 → `restart` 新一局、`toggle-live` 动态模组；
+- **浏览器版**（`test/browser.test.js`）：浏览器版引擎与服务端版在同种子/同输入/同配置下 240 tick 逐帧快照与事件完全一致（含三选一与动态 chaos）；`browser/input.js` 的键盘轴输入、1/2/3 选牌、R 重开、M 动态装卸；构建产物完整性、无外部 CDN、无 Node 内置依赖、chaos 动态块路径检查。
 
 ### 实际运行记录（2026-12-16）
 
 `npm test`（Node v24.24.0）：
 
 ```
-ℹ tests 18
-ℹ pass 18
+ℹ tests 21
+ℹ pass 21
 ℹ fail 0
-ℹ duration_ms 2296.026964
+ℹ duration_ms 2315.817674
 ```
 
 `npm start`：
@@ -255,7 +281,7 @@ npm run verify   # 针对运行中的服务器做 HTTP + WebSocket 实测
 
 无头脚本跑 60 秒（固定种子 20261216）观察平衡：默认插件移动走位约 4~5 级；启用全部 mod 移动走位约 6 级、128 击杀、第 5 波；站着不动启用全部 mod 约 44 秒阵亡。刷怪、升级三选一与死亡结算闭环正常。
 
-> 说明：本机没有可用浏览器，界面正确性通过静态资源检查、API / WebSocket 端到端测试和 Canvas 2D / CSS 代码审查保证；未做真实浏览器自动化截图。
+> 说明：服务端版的界面正确性通过静态资源检查与 API / WebSocket 端到端测试保证。浏览器版已用 headless Chromium（Playwright）在本地静态服务器与生产地址 https://cordis-arena.vercel.app/ 上实测通过（10/10：无 JS 报错、Canvas 绘制、WASD 移动、升级三选一、动态 chaos、死亡结算与 R 重开），见 `docs/browser-version.md` 与 `scripts/verify-browser.mjs`。
 
 ## 实验观察与边界
 

@@ -12,7 +12,9 @@
     "start": "node src/main.js",
     "dev": "node --watch src/main.js",
     "test": "node --test test/*.test.js",
-    "verify": "node scripts/verify.mjs"
+    "verify": "node scripts/verify.mjs",
+    "build:browser": "node scripts/build-browser.mjs",
+    "verify:browser": "node scripts/verify-browser.mjs"
   },
   "dependencies": {
     "@cordisjs/cli": "file:vendor/cli",
@@ -39,5 +41,8 @@
     "cordis": "file:vendor/cordis",
     "node-addon-require-builtin": "^0.1.0",
     "undici": "^7.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
   }
 }

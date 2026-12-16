@@ -1,0 +1,54 @@
+/* 浏览器版补充样式（叠加在 public/style.css 之后） */
+
+.live-panel .live-desc {
+  margin: 0 0 11px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.ghost-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(199, 125, 255, 0.35);
+  background: rgba(199, 125, 255, 0.1);
+  color: #e7d4ff;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+}
+
+.ghost-btn:hover {
+  background: rgba(199, 125, 255, 0.18);
+  border-color: rgba(199, 125, 255, 0.6);
+  box-shadow: 0 8px 22px rgba(150, 80, 255, 0.22);
+  transform: translateY(-1px);
+}
+
+.ghost-btn:active { transform: translateY(0); }
+
+.ghost-btn.active {
+  border-color: rgba(199, 125, 255, 0.85);
+  background: rgba(199, 125, 255, 0.24);
+  color: #fbf5ff;
+  box-shadow: 0 0 20px rgba(199, 125, 255, 0.28);
+  animation: chaosPulse 1.8s ease-in-out infinite;
+}
+
+.ghost-btn kbd {
+  border-color: rgba(199, 125, 255, 0.35);
+  background: rgba(199, 125, 255, 0.14);
+  color: #f0e0ff;
+}
+
+@keyframes chaosPulse {
+  0%, 100% { box-shadow: 0 0 16px rgba(199, 125, 255, 0.22); }
+  50% { box-shadow: 0 0 26px rgba(199, 125, 255, 0.45); }
+}
