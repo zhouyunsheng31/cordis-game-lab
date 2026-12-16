@@ -11,7 +11,8 @@
   "scripts": {
     "start": "node src/main.js",
     "dev": "node --watch src/main.js",
-    "test": "node --test test/smoke.test.js"
+    "test": "node --test test/*.test.js",
+    "verify": "node scripts/verify.mjs"
   },
   "dependencies": {
     "@cordisjs/cli": "file:vendor/cli",
