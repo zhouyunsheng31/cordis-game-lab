@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cordis Arena · 插件竞技场</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="backdrop"></div>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">◈</div>
+        <div class="brand-text">
+          <h1>CORDIS ARENA</h1>
+          <p>一切皆插件 · 肉鸽竞技场实验</p>
+        </div>
+      </div>
+      <div class="top-right">
+        <div class="pill" id="tick-pill">#0 · 0.0s</div>
+        <div class="pill" id="conn-pill">
+          <span class="dot"></span>
+          <span id="conn-text">连接中…</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="stage-column">
+        <div id="hud" class="hud" aria-label="HUD"></div>
+
+        <div class="stage-wrap">
+          <canvas id="game" width="960" height="600" aria-label="游戏画面"></canvas>
+
+          <div id="choice-overlay" class="overlay hidden">
+            <div class="choice-box">
+              <div class="eyebrow">LEVEL UP</div>
+              <h2>选择一项升级</h2>
+              <p class="sub">按 <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> 或点击卡牌 · 游戏已暂停</p>
+              <div id="choice-cards" class="choice-cards"></div>
+            </div>
+          </div>
+
+          <div id="over-overlay" class="overlay hidden">
+            <div class="over-box">
+              <div class="eyebrow danger">RUN OVER</div>
+              <h2>本局结束</h2>
+              <div class="over-stats">
+                <div class="stat"><span>得分</span><strong id="over-score">0</strong></div>
+                <div class="stat"><span>最高分</span><strong id="over-best">0</strong></div>
+                <div class="stat"><span>等级</span><strong id="over-level">Lv.1</strong></div>
+                <div class="stat"><span>击杀</span><strong id="over-kills">0</strong></div>
+                <div class="stat"><span>波次</span><strong id="over-wave">第 1 波</strong></div>
+                <div class="stat"><span>存活</span><strong id="over-time">0.0s</strong></div>
+              </div>
+              <button id="restart-btn" class="primary-btn" type="button">再来一局 <kbd>R</kbd></button>
+            </div>
+          </div>
+
+          <div id="wait-overlay" class="overlay subtle">
+            <div class="wait-box">
+              <div class="spinner"></div>
+              <p id="wait-text">正在连接游戏服务器…</p>
+            </div>
+          </div>
+        </div>
+
+        <footer class="controls">
+          <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / 方向键 移动</span>
+          <span>自动攻击最近敌人</span>
+          <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> 选择升级</span>
+          <span><kbd>R</kbd> 重开</span>
+          <span><kbd>M</kbd> 动态装卸模组</span>
+        </footer>
+      </section>
+
+      <aside class="side-column">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>已加载插件</h2>
+            <span id="plugin-count" class="count">0</span>
+          </div>
+          <ul id="plugin-list" class="plugin-list"></ul>
+        </div>
+
+        <div class="panel tips">
+          <h2>本局规则</h2>
+          <ul>
+            <li>生存、清怪、攒经验；升级时三选一构筑，游戏暂停。</li>
+            <li>每 14 秒进入下一波，敌人更快、更多、种类更全。</li>
+            <li>血量为 0 结算并记录最高分，按 <kbd>R</kbd> 换新种子重开。</li>
+            <li>右侧列表即 <code>cordis.yml</code> 实时装载的插件；关掉任意插件玩法就变。</li>
+          </ul>
+        </div>
+      </aside>
+    </main>
+  </div>
+  <script type="module" src="/client.js"></script>
+</body>
+</html>
