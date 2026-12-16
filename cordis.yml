@@ -1,14 +1,14 @@
-# Daily Core 应用配置树
+# Cordis Game Lab · 一切皆插件肉鸽竞技场
 # 每一行是一个插件声明：id 唯一，name 是包名或相对路径，config 是插件配置。
+# 想验证「一切皆插件」：把任意一行 disabled 改成 true 或 false，重启即可看到玩法变化。
 
-# 日志：框架日志服务 + 控制台输出
+# ============ 基础设施（来自 daily-Core / Cordis 官方包） ============
 - id: logger
   name: '@cordisjs/logger'
 
 - id: logger-console
   name: '@cordisjs/logger-console'
 
-# 环境变量：读取 .env / .env.local / .env.{mode} / .env.{mode}.local（process.env 优先）
 - id: env
   name: '@cordisjs/env'
 
@@ -24,7 +24,9 @@
 - id: server
   name: '@cordisjs/server'
   config:
+    host: '127.0.0.1'
     port: 3140
+    maxPort: 3199
 
 - id: server-acl
   name: '@cordisjs/server-acl'
@@ -34,26 +36,131 @@
 - id: package-manager
   name: '@cordisjs/package-manager'
 
-# 静态文件托管：按需启用，root 相对仓库根目录
+# 静态页面托管：root 相对仓库根目录（cordis.yml 所在目录）
 - id: server-static
   name: '@cordisjs/server-static'
-  disabled: true
   config:
     root: './public'
+    fallthrough: true
 
-# HTTP 反向代理：按需启用，target 为上游前缀
+# ============ 游戏内核与系统（全部是 ./plugins 下的 Cordis 插件） ============
+# 世界状态：实体/组件、确定性随机、HUD、特效、快照
+- id: world
+  name: './plugins/world.js'
+  config:
+    width: 960
+    height: 600
+
+# 插件目录：可逆登记表，驱动 HUD 与网页插件面板
+- id: catalog
+  name: './plugins/catalog.js'
+
+# 30Hz 权威循环：按优先级运行所有系统，支持三选一暂停与 reset 新一局
+- id: loop
+  name: './plugins/loop.js'
+  config:
+    tickRate: 30
+
+# 输入采集：合并 WebSocket 客户端按键
+- id: input
+  name: './plugins/input.js'
+
+# 玩家移动：WASD / 方向键
+- id: player
+  name: './plugins/player.js'
+  config:
+    speed: 235
+
+# 敌人生成与波次：三角 / 菱形 / 六边形随波次出现
+- id: enemies
+  name: './plugins/enemies.js'
+  config:
+    baseInterval: 1.3
+    maxEnemies: 16
+    baseSpeed: 64
+    waveDuration: 14
+
+# 敌人追踪 AI：直线追踪玩家
+- id: ai
+  name: './plugins/ai.js'
+
+# 碰撞检测：发出 player-hit / bullet-hit 事件
+- id: collision
+  name: './plugins/collision.js'
+
+# 战斗：自动瞄准最近敌人射击，击杀得分并触发掉落
+- id: combat
+  name: './plugins/combat.js'
+  config:
+    fireInterval: 0.46
+    bulletSpeed: 560
+
+# 经验拾取：掉落与周期生成经验结晶，磁力吸取
+- id: pickups
+  name: './plugins/pickups.js'
+
+# 经验与升级：满经验发出 level-up
+- id: progression
+  name: './plugins/progression.js'
+
+# 局内升级三选一：暂停游戏，给出 3 张构筑牌（其它插件可往卡池注册卡牌）
+- id: upgrades
+  name: './plugins/upgrades.js'
+  config:
+    choices: 3
+
+# 生命与结算：扣血、无敌帧、死亡结算、最高分
+- id: lives
+  name: './plugins/lives.js'
+  config:
+    maxHp: 100
+    invulnTime: 1.0
+
+# HUD 数据：输出通用 HUD 条目
+- id: hud
+  name: './plugins/hud.js'
+
+# HTTP 状态接口：/api/status 与 /api/snapshot
+- id: status
+  name: './plugins/status.js'
+
+# WebSocket 网关：/ws 广播快照、接收输入/选牌/重开
+- id: net
+  name: './plugins/net.js'
+
+# ============ Mod 插件（改 disabled 即可开关，玩法差异明显） ============
+# 双倍敌人：敌人刷新速度与上限 ×2
+- id: mod-double-enemies
+  name: './plugins/mods/double-enemies.js'
+
+# 能量护盾：2 层回充护盾抵挡伤害，并贡献升级卡「护盾扩容」
+- id: mod-shield
+  name: './plugins/mods/shield.js'
+
+# 扇形弹幕：每次射击额外 2 枚散射子弹，并贡献升级卡「扇形弹幕」
+- id: mod-multishot
+  name: './plugins/mods/multishot.js'
+
+# 狂暴加速：敌人随时间变快、刷新变密
+- id: mod-overdrive
+  name: './plugins/mods/overdrive.js'
+  disabled: false
+
+# 动态装卸控制器：运行中按 M 或 WS toggle-live 装卸 chaos 模组（演示动态热插拔）
+- id: live-mods
+  name: './plugins/live-mods.js'
+
+# ============ 其它现成官方插件（按需启用） ============
+- id: server-echo
+  name: '@cordisjs/server-echo'
+  disabled: true
+
 - id: server-proxy
   name: '@cordisjs/server-proxy'
   disabled: true
   config:
     target: 'http://127.0.0.1:8080/'
 
-# POST/WebSocket 回显：按需启用
-- id: server-echo
-  name: '@cordisjs/server-echo'
-  disabled: true
-
-# CLI 服务 + run 命令：按需启用
 - id: cli
   name: '@cordisjs/cli'
   disabled: true
@@ -66,19 +173,10 @@
     daemon:
       enabled: false
 
-# 内存文件系统（测试/无磁盘环境用；启用时替代 fs-node）
 - id: fs-memory
   name: '@cordisjs/fs-memory'
   disabled: true
 
-# 示例插件：提供 hello 服务、挂事件、注册可逆副作用
-- id: hello
-  name: './plugins/hello.js'
-  config:
-    greeting: Cheems
-
-# 热重载默认关闭。开发时把 disabled 改为 false，
-# 并确保安装了 node-addon-require-builtin。
 - id: hmr
   name: '@cordisjs/hmr'
   disabled: true
