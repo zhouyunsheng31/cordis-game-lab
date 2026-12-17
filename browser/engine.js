@@ -22,6 +22,9 @@ import * as progression from '../plugins/progression.js'
 import * as upgrades from '../plugins/upgrades.js'
 import * as lives from '../plugins/lives.js'
 import * as hud from '../plugins/hud.js'
+import * as pause from '../plugins/pause.js'
+import * as dash from '../plugins/dash.js'
+import * as elites from '../plugins/elites.js'
 import * as liveMods from '../plugins/live-mods.js'
 
 import * as modDoubleEnemies from '../plugins/mods/double-enemies.js'
@@ -38,19 +41,22 @@ export const MANIFEST = [
   { id: 'loop', plugin: loop, config: { tickRate: 30 } },
   { id: 'input', plugin: input },
   { id: 'player', plugin: player, config: { speed: 235 } },
-  { id: 'enemies', plugin: enemies, config: { baseInterval: 1.3, maxEnemies: 16, baseSpeed: 64, waveDuration: 14 } },
-  { id: 'ai', plugin: ai },
-  { id: 'collision', plugin: collision },
-  { id: 'combat', plugin: combat, config: { fireInterval: 0.46, bulletSpeed: 560 } },
-  { id: 'pickups', plugin: pickups },
-  { id: 'progression', plugin: progression },
-  { id: 'upgrades', plugin: upgrades, config: { choices: 3 } },
+  { id: 'enemies', plugin: enemies, config: { baseInterval: 1.3, maxEnemies: 16, baseSpeed: 64, waveDuration: 14 }, toggleable: true },
+  { id: 'elites', plugin: elites, toggleable: true },
+  { id: 'ai', plugin: ai, toggleable: true },
+  { id: 'collision', plugin: collision, toggleable: true },
+  { id: 'combat', plugin: combat, config: { fireInterval: 0.46, bulletSpeed: 560 }, toggleable: true },
+  { id: 'dash', plugin: dash, config: { cooldown: 2.4 }, toggleable: true },
+  { id: 'pickups', plugin: pickups, toggleable: true },
+  { id: 'progression', plugin: progression, toggleable: true },
+  { id: 'upgrades', plugin: upgrades, config: { choices: 3 }, toggleable: true },
   { id: 'lives', plugin: lives, config: { maxHp: 100, invulnTime: 1.0 } },
-  { id: 'hud', plugin: hud },
-  { id: 'mod-double-enemies', plugin: modDoubleEnemies },
-  { id: 'mod-shield', plugin: modShield },
-  { id: 'mod-multishot', plugin: modMultishot },
-  { id: 'mod-overdrive', plugin: modOverdrive },
+  { id: 'hud', plugin: hud, toggleable: true },
+  { id: 'pause', plugin: pause, toggleable: true },
+  { id: 'mod-double-enemies', plugin: modDoubleEnemies, toggleable: true },
+  { id: 'mod-shield', plugin: modShield, toggleable: true },
+  { id: 'mod-multishot', plugin: modMultishot, toggleable: true },
+  { id: 'mod-overdrive', plugin: modOverdrive, toggleable: true },
   { id: 'live-mods', plugin: liveMods },
 ]
 
@@ -74,6 +80,7 @@ export async function bootArena(options = {}) {
   const disabled = new Set(disable)
 
   const fibers = []
+  const states = new Map()
   for (const entry of MANIFEST) {
     if (disabled.has(entry.id)) continue
     const config = {
@@ -85,6 +92,7 @@ export async function bootArena(options = {}) {
     const fiber = ctx.use(entry.plugin, Object.keys(config).length ? config : undefined)
     await fiber
     fibers.push(fiber)
+    states.set(entry.id, { entry, config, fiber, enabled: true })
   }
 
   const worldSvc = ctx.get('game:world')
@@ -121,11 +129,42 @@ export async function bootArena(options = {}) {
       return arena.liveMods.toggle('chaos')
     },
 
+    /** 实验室抽屉用：列出清单插件与启停状态 */
+    pluginStates() {
+      return [...states.values()].map(state => ({
+        id: state.entry.id,
+        enabled: state.enabled,
+        toggleable: !!state.entry.toggleable,
+      }))
+    },
+
+    /** 实验室抽屉用：运行中启用 / 停用清单内的可切换插件（Cordis fiber dispose / ctx.use） */
+    async togglePlugin(id) {
+      const state = states.get(id)
+      if (!state) throw new Error(`togglePlugin: unknown plugin "${id}"`)
+      if (!state.entry.toggleable) throw new Error(`togglePlugin: plugin "${id}" is required by the arena`)
+      if (state.enabled) {
+        await state.fiber.dispose()
+        state.enabled = false
+        const index = fibers.indexOf(state.fiber)
+        if (index >= 0) fibers.splice(index, 1)
+      } else {
+        const cfg = { ...state.config }
+        const fiber = ctx.use(state.entry.plugin, Object.keys(cfg).length ? cfg : undefined)
+        await fiber
+        state.fiber = fiber
+        state.enabled = true
+        fibers.push(fiber)
+      }
+      return state.enabled
+    },
+
     async dispose() {
       for (const fiber of [...fibers].reverse()) {
         try { await fiber.dispose() } catch {}
       }
       fibers.length = 0
+      states.clear()
       try { await ctx.fiber.dispose() } catch {}
     },
   }

@@ -20,14 +20,17 @@ const CORE_PLUGINS = [
   ['input', 'plugins/input.js'],
   ['player', 'plugins/player.js'],
   ['enemies', 'plugins/enemies.js'],
+  ['elites', 'plugins/elites.js'],
   ['ai', 'plugins/ai.js'],
   ['collision', 'plugins/collision.js'],
   ['combat', 'plugins/combat.js'],
+  ['dash', 'plugins/dash.js'],
   ['pickups', 'plugins/pickups.js'],
   ['progression', 'plugins/progression.js'],
   ['upgrades', 'plugins/upgrades.js'],
   ['lives', 'plugins/lives.js'],
   ['hud', 'plugins/hud.js'],
+  ['pause', 'plugins/pause.js'],
   ['live-mods', 'plugins/live-mods.js'],
 ]
 

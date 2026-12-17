@@ -80,6 +80,10 @@
     baseSpeed: 64
     waveDuration: 14
 
+# 精英与首领波次：第 2 波起每波精英、每 4 波首领
+- id: elites
+  name: './plugins/elites.js'
+
 # 敌人追踪 AI：直线追踪玩家
 - id: ai
   name: './plugins/ai.js'
@@ -95,7 +99,13 @@
     fireInterval: 0.46
     bulletSpeed: 560
 
-# 经验拾取：掉落与周期生成经验结晶，磁力吸取
+# 冲刺闪避：空格 / Shift / 触屏冲刺，短暂无敌，升级可缩短冷却
+- id: dash
+  name: './plugins/dash.js'
+  config:
+    cooldown: 2.4
+
+# 经验拾取：掉落与周期生成经验结晶，磁力吸取；精英/首领掉落治疗心
 - id: pickups
   name: './plugins/pickups.js'
 
@@ -119,6 +129,10 @@
 # HUD 数据：输出通用 HUD 条目
 - id: hud
   name: './plugins/hud.js'
+
+# 暂停控制：Esc / P 手动暂停与恢复
+- id: pause
+  name: './plugins/pause.js'
 
 # HTTP 状态接口：/api/status 与 /api/snapshot
 - id: status

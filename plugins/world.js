@@ -42,6 +42,7 @@ export function apply(ctx, config = {}) {
     tick: 0,
     time: 0,
     status: 'playing',
+    manualPaused: false,
     score: 0,
     bestScore: 0,
     hp: 100,
@@ -72,7 +73,8 @@ export function apply(ctx, config = {}) {
     get kills() { return state.kills },
     get wave() { return state.wave },
     get choices() { return state.choices },
-    get active() { return state.status === 'playing' && state.choices.length === 0 },
+    get manualPaused() { return state.manualPaused },
+    get active() { return state.status === 'playing' && state.choices.length === 0 && !state.manualPaused },
     get seed() { return rngSeed },
 
     entities() { return [...entities.values()] },
@@ -131,6 +133,7 @@ export function apply(ctx, config = {}) {
       return state.hp
     },
     setStatus(value) { state.status = value },
+    setManualPaused(value) { state.manualPaused = !!value; return state.manualPaused },
     setChoices(list) { state.choices = clone(list ?? []) },
     clearChoices() { state.choices = [] },
 
@@ -162,6 +165,7 @@ export function apply(ctx, config = {}) {
       state.tick = 0
       state.time = 0
       state.status = 'playing'
+      state.manualPaused = false
       state.score = 0
       state.hp = 100
       state.maxHp = 100
@@ -187,8 +191,9 @@ export function apply(ctx, config = {}) {
         tick: state.tick,
         time: state.time,
         status: state.status,
-        active: state.status === 'playing' && state.choices.length === 0,
-        paused: state.status === 'playing' && state.choices.length > 0,
+        active: state.status === 'playing' && state.choices.length === 0 && !state.manualPaused,
+        paused: state.status === 'playing' && (state.choices.length > 0 || state.manualPaused),
+        manualPaused: state.manualPaused,
         width,
         height,
         seed: rngSeed,

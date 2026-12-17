@@ -22,6 +22,7 @@ export function apply(ctx, config = {}) {
       velocity: { x: 0, y: 0 },
       render: {
         shape: 'circle',
+        sprite: 'hero',
         radius,
         color: '#4be1ff',
         glow: 22,
@@ -38,7 +39,7 @@ export function apply(ctx, config = {}) {
         facing: -Math.PI / 2,
         moving: false,
         invuln: 0,
-        magnet: 54,
+        magnet: 78,
       },
     })
   }

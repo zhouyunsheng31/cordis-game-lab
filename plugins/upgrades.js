@@ -63,9 +63,22 @@ export function apply(ctx, config = {}) {
     const player = world.findByType('player')
     if (def && player) {
       def.apply({ world, player, playerData: player.components.player, rng: () => world.random() })
+      const pd = player.components.player
+      if (pd) {
+        if (!Array.isArray(pd.upgrades)) pd.upgrades = []
+        pd.upgrades.push({
+          id: def.id,
+          name: def.name,
+          description: def.description,
+          icon: def.icon,
+          color: def.color,
+          rarity: def.rarity,
+        })
+      }
       const pos = player.components.position
       if (pos) {
         world.fx({ kind: 'burst', x: pos.x, y: pos.y, color: def.color ?? '#8fd3ff', count: 16, radius: 40, life: 0.45 })
+        world.fx({ kind: 'ring', x: pos.x, y: pos.y, color: def.color ?? '#8fd3ff', radius: 46, life: 0.4 })
       }
       world.fx({ kind: 'announce', text: `获得升级：${def.name}`, color: def.color ?? '#8fd3ff', life: 1.1 })
     }
@@ -134,7 +147,7 @@ export function apply(ctx, config = {}) {
     color: '#4be1ff',
     rarity: 'common',
     weight: 1.2,
-    description: '移动速度 +12%',
+    description: '移动速度 +12%，走位更灵活',
     apply({ playerData }) {
       if (playerData) playerData.speed *= 1.12
     },
@@ -159,7 +172,7 @@ export function apply(ctx, config = {}) {
     color: '#ffd166',
     rarity: 'common',
     weight: 1.0,
-    description: '经验拾取范围 +45%',
+    description: '经验拾取范围 +45%，自动吸取更远',
     apply({ playerData }) {
       if (playerData) playerData.magnet *= 1.45
     },

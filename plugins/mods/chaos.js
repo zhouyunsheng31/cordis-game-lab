@@ -33,7 +33,7 @@ export function apply(ctx, config = {}) {
       position: { x, y },
       velocity: { x: 0, y: 0 },
       render: {
-        shape: 'star', radius, color: '#c77dff', stroke: '#f0e0ff',
+        shape: 'star', sprite: 'chaos', radius, color: '#c77dff', stroke: '#f0e0ff',
         strokeWidth: 1.6, glow: 18, rotation: 0, spin: 1.2, pulse: 0.06, pulseSpeed: 5,
       },
       collider: { radius },

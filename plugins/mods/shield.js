@@ -28,6 +28,7 @@ export function apply(ctx, config = {}) {
         position: { x: pos.x, y: pos.y },
         render: {
           shape: 'ring',
+          sprite: 'shield',
           radius,
           color: '#6ef7c9',
           strokeWidth: 2.5,

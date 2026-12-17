@@ -24,6 +24,7 @@ export function apply(ctx, config = {}) {
       position: { x, y },
       render: {
         shape: 'diamond',
+        sprite: big ? 'gem-big' : 'gem',
         radius,
         color: big ? '#c77dff' : '#ffd166',
         glow: 16,
@@ -38,6 +39,31 @@ export function apply(ctx, config = {}) {
     })
   }
 
+  function spawnHeal(x, y, amount = 20) {
+    if (world.countByType('heal') >= 3) return null
+    const radius = 10
+    return world.createEntity('heal', {
+      position: {
+        x: Math.max(24, Math.min(world.width - 24, x)),
+        y: Math.max(24, Math.min(world.height - 24, y)),
+      },
+      render: {
+        shape: 'diamond',
+        sprite: 'heart',
+        radius,
+        color: '#ff6b81',
+        glow: 18,
+        stroke: '#ffe3ea',
+        strokeWidth: 1.4,
+        spin: 0.8,
+        pulse: 0.1,
+        pulseSpeed: 3,
+      },
+      collider: { radius },
+      pickup: { value: amount, kind: 'heal' },
+    })
+  }
+
   function spawnAmbient() {
     const margin = 42
     const x = margin + world.random() * (world.width - margin * 2)
@@ -46,17 +72,29 @@ export function apply(ctx, config = {}) {
   }
 
   function spawnInitial() {
-    for (let i = 0; i < initialGems; i++) spawnAmbient()
+    // 开局把几颗经验结晶放在法阵周围，方便玩家快速拿到第一波成长
+    const cx = world.width / 2
+    const cy = world.height / 2
+    for (let i = 0; i < initialGems; i++) {
+      const angle = (i / Math.max(1, initialGems)) * Math.PI * 2 + 0.72
+      const radius = 96 + (i % 2) * 26
+      spawnGem(cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius, ambientValue)
+    }
     timer = ambientInterval
   }
 
   ctx.effect(() => catalog.register('pickups', {
     name: '经验拾取',
     kind: 'system',
-    description: '击杀掉落经验结晶，靠近自动吸取；周期性生成额外结晶',
+    description: '击杀掉落经验结晶，靠近自动吸取；精英与首领还会掉落治疗心',
   }))
 
-  ctx.on('game/enemy-killed', ({ x, y, xp }) => {
+  ctx.on('game/enemy-killed', (event) => {
+    const { x, y, xp, kind } = event
+    // 精英 / 首领额外掉落治疗心，给苦战后的玩家一点续航
+    if (kind === 'elite' || kind === 'boss') {
+      spawnHeal(x, y, kind === 'boss' ? 30 : 18)
+    }
     const value = Math.max(1, Number(xp ?? 1))
     if (world.countByType('gem') >= maxGems) {
       // 结晶数量达到上限时直接结算经验，避免经验白白堆在场外
@@ -96,7 +134,7 @@ export function apply(ctx, config = {}) {
           // 已在脚下，直接进入拾取判定
         } else if (dist > magnet) {
           // 远处结晶缓慢飘向玩家，保证清怪的远程击杀最终也能被吃到
-          const drift = 32
+          const drift = 44
           gpos.x += (dx / dist) * drift * dt
           gpos.y += (dy / dist) * drift * dt
         } else {
@@ -109,15 +147,26 @@ export function apply(ctx, config = {}) {
           + (gem.components.collider?.radius ?? 8) + 5
         if (dist <= reach) {
           const value = Number(pickup.value ?? 1)
+          const pickupKind = pickup.kind ?? 'xp'
           world.removeEntity(gem.id)
-          world.addXp(value)
-          world.fx({
-            kind: 'burst', x: gpos.x, y: gpos.y,
-            color: gem.components.render?.color ?? '#ffd166',
-            count: 10, radius: 26, life: 0.32,
-          })
-          world.fx({ kind: 'text', x: gpos.x, y: gpos.y - 12, text: `+${value} XP`, color: '#ffd166', life: 0.6 })
-          ctx.emit('game/pickup', { gemId: gem.id, playerId: player.id, value, tick: world.tick })
+          if (pickupKind === 'heal') {
+            world.heal(value)
+            world.fx({
+              kind: 'burst', x: gpos.x, y: gpos.y,
+              color: gem.components.render?.color ?? '#ff6b81',
+              count: 10, radius: 26, life: 0.32,
+            })
+            world.fx({ kind: 'text', x: gpos.x, y: gpos.y - 12, text: `+${value} HP`, color: '#7cf7c9', life: 0.6 })
+          } else {
+            world.addXp(value)
+            world.fx({
+              kind: 'burst', x: gpos.x, y: gpos.y,
+              color: gem.components.render?.color ?? '#ffd166',
+              count: 10, radius: 26, life: 0.32,
+            })
+            world.fx({ kind: 'text', x: gpos.x, y: gpos.y - 12, text: `+${value} XP`, color: '#ffd166', life: 0.6 })
+          }
+          ctx.emit('game/pickup', { gemId: gem.id, playerId: player.id, value, kind: pickupKind, tick: world.tick })
           break
         }
       }

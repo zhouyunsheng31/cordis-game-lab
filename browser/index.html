@@ -2,110 +2,247 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Cordis Arena · 插件竞技场（浏览器版）</title>
-  <meta name="description" content="Cordis Arena 浏览器版：直接在浏览器中运行 Cordis 4 内核与同一套游戏插件，一切皆插件。" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#0a1228" />
+  <title>CORDIS ARENA · 星辉庭院（浏览器版）</title>
+  <meta name="description" content="CORDIS ARENA 浏览器版：与妍一起守住星辉庭院。纯浏览器内运行 Cordis 4 内核，游戏规则全部来自可插拔的 plugins/*.js。" />
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
   <link rel="stylesheet" href="./style.css" />
 </head>
-<body>
-  <div class="backdrop"></div>
-  <div id="app">
-    <header class="topbar">
-      <div class="brand">
-        <div class="logo">◈</div>
-        <div class="brand-text">
-          <h1>CORDIS ARENA</h1>
-          <p>一切皆插件 · 肉鸽竞技场实验 · 浏览器内运行 Cordis</p>
+<body class="arena-body in-menu">
+  <div id="game-shell">
+    <canvas id="game" width="960" height="600" aria-label="Cordis Arena 游戏画面"></canvas>
+  </div>
+
+  <div id="vignette" class="vignette" aria-hidden="true"></div>
+
+  <!-- 顶部操作按钮（标题页与游戏中都可用） -->
+  <div id="top-actions" class="top-actions">
+    <button id="pause-btn" class="icon-btn hidden" type="button" title="暂停 / 继续（P / Esc）" aria-label="暂停">Ⅱ</button>
+    <button id="mute-btn" class="icon-btn mute-btn" type="button" title="静音" aria-label="静音">♪</button>
+    <button id="lab-btn" class="icon-btn lab-btn" type="button" title="实验室 / 插件（Tab）" aria-label="打开实验室">
+      <span class="lab-btn-icon">⌬</span><span class="lab-btn-text">实验室</span><kbd>Tab</kbd>
+    </button>
+  </div>
+
+  <!-- 游戏内精简 HUD -->
+  <div id="hud" class="hud hidden" aria-label="HUD">
+    <div class="hud-left">
+      <div class="hud-portrait">
+        <img src="./assets/avatar.webp" alt="妍" draggable="false" />
+        <span class="hud-portrait-level" id="hud-level">Lv.1</span>
+      </div>
+      <div class="hud-vitals">
+        <div id="hud-hp-block" class="hud-hp-block">
+          <div class="hud-row">
+            <span class="hud-tag">生命</span>
+            <span class="hud-num" id="hud-hp-text">100 / 100</span>
+            <span id="hud-shield" class="shield-pips hidden"></span>
+          </div>
+          <div class="bar hp-bar"><div class="bar-fill hp-fill" id="hud-hp-fill"></div></div>
+        </div>
+        <div class="hud-xp-block">
+          <div class="hud-row">
+            <span class="hud-tag">经验</span>
+            <span class="hud-num small" id="hud-xp-text">0/6</span>
+          </div>
+          <div class="bar xp-bar"><div class="bar-fill xp-fill" id="hud-xp-fill"></div></div>
+        </div>
+        <div id="hud-cards" class="hud-cards" aria-label="已选卡牌"></div>
+      </div>
+    </div>
+
+    <div class="hud-center">
+      <div class="wave-badge">
+        <span class="wave-label">波次</span>
+        <strong id="hud-wave">1</strong>
+      </div>
+      <div class="time-chip" id="hud-time">0:00</div>
+    </div>
+
+    <div class="hud-right">
+      <div class="score-block">
+        <span class="hud-tag">得分</span>
+        <strong id="hud-score">0</strong>
+      </div>
+      <div class="mini-stats">
+        <span>击杀 <b id="hud-kills">0</b></span>
+        <span>最高 <b id="hud-best">0</b></span>
+      </div>
+    </div>
+  </div>
+
+  <div id="combo-pop" class="combo-pop" aria-live="polite"></div>
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <!-- 标题页 -->
+  <section id="start-screen" class="start-screen" aria-label="开始界面">
+    <div class="start-scrim"></div>
+    <div class="start-content">
+      <div class="start-left">
+        <div class="eyebrow-line"><span class="eyebrow-dot"></span>一切皆插件 · 肉鸽动作竞技场</div>
+        <h1 class="game-title">
+          <span class="title-cordis">CORDIS</span>
+          <span class="title-arena">ARENA</span>
+        </h1>
+        <p class="game-subtitle">星辉庭院告急！和妍一起，在涌来的魔物中活下去。</p>
+
+        <div class="feature-chips">
+          <span class="feature-chip"><i>✦</i>自动射击</span>
+          <span class="feature-chip"><i>◈</i>三选一构筑</span>
+          <span class="feature-chip"><i>≫</i>冲刺闪避</span>
+          <span class="feature-chip"><i>♛</i>精英与首领</span>
+        </div>
+
+        <div class="start-controls">
+          <div class="control-item"><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>移动走位</span></div>
+          <div class="control-item"><span class="keys"><kbd>空格</kbd></span><span>冲刺闪避</span></div>
+          <div class="control-item"><span class="keys"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></span><span>选择升级卡牌</span></div>
+          <div class="control-item"><span class="keys"><kbd>P</kbd></span><span>暂停</span></div>
+          <div class="control-item touch-hint"><span class="keys"><kbd>触屏</kbd></span><span>左侧摇杆移动 · 右侧按钮冲刺</span></div>
+        </div>
+
+        <div class="start-actions">
+          <button id="start-btn" class="start-btn" type="button">
+            <span class="start-btn-glow"></span>
+            <span class="start-btn-text">开始冒险</span>
+            <span class="start-btn-arrow">➤</span>
+          </button>
+          <div class="start-best-wrap">
+            <span id="start-best" class="start-best">还没有记录 · 去创造第一个吧</span>
+            <span class="start-enter-hint">按 <kbd>Enter</kbd> 开始 · <kbd>Tab</kbd> 打开实验室</span>
+          </div>
         </div>
       </div>
-      <div class="top-right">
-        <div class="pill" id="tick-pill">#0 · 0.0s</div>
-        <div class="pill" id="conn-pill">
-          <span class="dot"></span>
-          <span id="conn-text">启动中…</span>
+
+      <div class="start-right">
+        <div class="hero-stage">
+          <div class="hero-ring ring-a"></div>
+          <div class="hero-ring ring-b"></div>
+          <div class="hero-glow"></div>
+          <img class="hero-art" src="./assets/hero.webp" alt="妍 · 星辉庭院守护者" draggable="false" />
+          <div class="hero-nameplate"><span>妍</span><small>星辉庭院守护者</small></div>
         </div>
       </div>
-    </header>
+    </div>
+    <footer class="start-footer">
+      <span>浏览器内运行 Cordis 4 内核</span>
+      <span class="dot-sep">·</span>
+      <span>游戏规则全部来自 <code>plugins/*.js</code></span>
+      <span class="dot-sep">·</span>
+      <span>游戏中按 <kbd>Tab</kbd> 打开实验室启停插件</span>
+    </footer>
+  </section>
 
-    <main class="layout">
-      <section class="stage-column">
-        <div id="hud" class="hud" aria-label="HUD"></div>
+  <!-- 升级三选一 -->
+  <div id="choice-overlay" class="overlay hidden">
+    <div class="choice-box">
+      <div class="eyebrow">LEVEL UP</div>
+      <h2 id="choice-title">升级！选择一张卡牌</h2>
+      <p class="sub">按 <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> 或点击卡牌 · 游戏已暂停</p>
+      <div id="choice-cards" class="choice-cards"></div>
+    </div>
+  </div>
 
-        <div class="stage-wrap">
-          <canvas id="game" width="960" height="600" aria-label="游戏画面"></canvas>
+  <!-- 暂停 -->
+  <div id="pause-overlay" class="overlay hidden">
+    <div class="pause-box">
+      <div class="eyebrow">PAUSED</div>
+      <h2>游戏已暂停</h2>
+      <p class="sub">喘口气，看看卡牌构筑，或者去实验室调一下插件。</p>
+      <div class="pause-actions">
+        <button id="pause-resume-btn" class="primary-btn" type="button">继续游戏 <kbd>P</kbd></button>
+        <button id="pause-restart-btn" class="secondary-btn" type="button">重新开始一局</button>
+        <button id="pause-lab-btn" class="secondary-btn" type="button">打开实验室 <kbd>Tab</kbd></button>
+      </div>
+    </div>
+  </div>
 
-          <div id="choice-overlay" class="overlay hidden">
-            <div class="choice-box">
-              <div class="eyebrow">LEVEL UP</div>
-              <h2>选择一项升级</h2>
-              <p class="sub">按 <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> 或点击卡牌 · 游戏已暂停</p>
-              <div id="choice-cards" class="choice-cards"></div>
-            </div>
-          </div>
+  <!-- 死亡结算 -->
+  <div id="over-overlay" class="overlay hidden">
+    <div class="over-box">
+      <div class="eyebrow danger">RUN OVER</div>
+      <h2>本局结束</h2>
+      <div id="over-record" class="record-badge hidden">★ 新纪录 ★</div>
+      <div class="over-score-wrap">
+        <span class="over-score-label">最终得分</span>
+        <strong id="over-score" class="over-score-value">0</strong>
+      </div>
+      <div class="over-stats">
+        <div class="stat"><span>最高分</span><strong id="over-best">0</strong></div>
+        <div class="stat"><span>等级</span><strong id="over-level">Lv.1</strong></div>
+        <div class="stat"><span>击杀</span><strong id="over-kills">0</strong></div>
+        <div class="stat"><span>波次</span><strong id="over-wave">第 1 波</strong></div>
+        <div class="stat"><span>存活时间</span><strong id="over-time">0.0s</strong></div>
+        <div class="stat"><span>难度</span><strong>星辉庭院</strong></div>
+      </div>
+      <button id="restart-btn" class="primary-btn big" type="button">再来一局 <kbd>R</kbd></button>
+      <p class="over-hint">按 <kbd>R</kbd> 或 <kbd>Enter</kbd> 立即重开</p>
+    </div>
+  </div>
 
-          <div id="over-overlay" class="overlay hidden">
-            <div class="over-box">
-              <div class="eyebrow danger">RUN OVER</div>
-              <h2>本局结束</h2>
-              <div class="over-stats">
-                <div class="stat"><span>得分</span><strong id="over-score">0</strong></div>
-                <div class="stat"><span>最高分</span><strong id="over-best">0</strong></div>
-                <div class="stat"><span>等级</span><strong id="over-level">Lv.1</strong></div>
-                <div class="stat"><span>击杀</span><strong id="over-kills">0</strong></div>
-                <div class="stat"><span>波次</span><strong id="over-wave">第 1 波</strong></div>
-                <div class="stat"><span>存活</span><strong id="over-time">0.0s</strong></div>
-              </div>
-              <button id="restart-btn" class="primary-btn" type="button">再来一局 <kbd>R</kbd></button>
-            </div>
-          </div>
+  <!-- 等待内核启动 -->
+  <div id="wait-overlay" class="overlay subtle">
+    <div class="wait-box">
+      <div class="spinner"></div>
+      <p id="wait-text">正在浏览器内启动 Cordis 内核…</p>
+    </div>
+  </div>
 
-          <div id="wait-overlay" class="overlay subtle">
-            <div class="wait-box">
-              <div class="spinner"></div>
-              <p id="wait-text">正在浏览器内启动 Cordis 内核…</p>
-            </div>
-          </div>
+  <!-- 触屏控件 -->
+  <div id="touch-controls" class="touch-ui" aria-hidden="true">
+    <div id="joystick-base" class="joystick-base">
+      <div class="joystick-ring"></div>
+      <div id="joystick-knob" class="joystick-knob"></div>
+    </div>
+    <button id="dash-btn" class="dash-btn" type="button" aria-label="冲刺">
+      <span class="dash-btn-icon">闪</span>
+      <span id="dash-cd-text" class="dash-cd-text"></span>
+    </button>
+  </div>
+
+  <!-- 实验室 / 插件抽屉 -->
+  <div id="lab-backdrop" class="lab-backdrop hidden"></div>
+  <aside id="lab-drawer" class="lab-drawer" aria-hidden="true" aria-label="实验室与插件面板">
+    <div class="lab-head">
+      <div>
+        <div class="eyebrow">LABORATORY</div>
+        <h2>实验室 · 插件</h2>
+      </div>
+      <button id="lab-close" class="icon-btn" type="button" title="关闭（Tab / Esc）" aria-label="关闭实验室">✕</button>
+    </div>
+    <div class="lab-scroll">
+      <section class="lab-section live-panel">
+        <div class="lab-section-head">
+          <h3>动态热插拔</h3>
+          <code>live-mods</code>
         </div>
-
-        <footer class="controls">
-          <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / 方向键 移动</span>
-          <span>自动攻击最近敌人</span>
-          <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> 选择升级</span>
-          <span><kbd>R</kbd> 重开</span>
-          <span><kbd>M</kbd> 动态装卸模组</span>
-        </footer>
+        <p class="lab-desc">运行中按需 <code>import()</code> 装卸 <code>plugins/mods/chaos.js</code>，不刷新页面，插件列表实时变化。</p>
+        <button id="toggle-chaos-btn" class="ghost-btn" type="button" data-active="false">
+          <span id="toggle-chaos-label">装载混沌模组（chaos）</span> <kbd>M</kbd>
+        </button>
       </section>
 
-      <aside class="side-column">
-        <div class="panel live-panel">
-          <div class="panel-head">
-            <h2>动态热插拔</h2>
-            <span class="count">live-mods</span>
-          </div>
-          <p class="live-desc">运行中装卸 <code>plugins/mods/chaos.js</code>，不刷新页面，观察右侧插件列表实时变化。</p>
-          <button id="toggle-chaos-btn" class="ghost-btn" type="button" data-active="false"><span id="toggle-chaos-label">装载混沌模组（chaos）</span> <kbd>M</kbd></button>
+      <section class="lab-section">
+        <div class="lab-section-head">
+          <h3>插件启停 <span id="plugin-count" class="count">0</span></h3>
+          <span class="lab-note">模组 / 系统插件可实时切换</span>
         </div>
+        <ul id="plugin-list" class="plugin-list"></ul>
+      </section>
 
-        <div class="panel">
-          <div class="panel-head">
-            <h2>已加载插件</h2>
-            <span id="plugin-count" class="count">0</span>
-          </div>
-          <ul id="plugin-list" class="plugin-list"></ul>
-        </div>
+      <section class="lab-section tips">
+        <h3>本局规则</h3>
+        <ul>
+          <li>生存、清怪、攒经验；升级时三选一构筑，游戏暂停。</li>
+          <li>每 14 秒进入下一波；第 2 波起出现精英，每 4 波出现首领。</li>
+          <li>空格 / Shift 冲刺带短暂无敌，可穿出重围。</li>
+          <li>所有数值与规则都在 <code>plugins/*.js</code> 的 Cordis 插件里，开关插件玩法立刻改变。</li>
+        </ul>
+      </section>
+    </div>
+  </aside>
 
-        <div class="panel tips">
-          <h2>本局规则</h2>
-          <ul>
-            <li>生存、清怪、攒经验；升级时三选一构筑，游戏暂停。</li>
-            <li>每 14 秒进入下一波，敌人更快、更多、种类更全。</li>
-            <li>血量为 0 结算并记录最高分，按 <kbd>R</kbd> 换新种子重开。</li>
-            <li>本页直接在你的浏览器里运行 Cordis 4 内核与 <code>cordis.yml</code> 同款游戏插件，所有规则都来自那些插件。</li>
-          </ul>
-        </div>
-      </aside>
-    </main>
-  </div>
   <script type="module" src="./assets/app.js"></script>
 </body>
 </html>

@@ -7,7 +7,7 @@
 // 不使用任何 CDN 或外部资源，可离线/任意静态服务器托管。
 
 import { build } from 'esbuild'
-import { mkdir, readFile, writeFile, rm, cp, stat } from 'node:fs/promises'
+import { mkdir, readFile, writeFile, rm, cp, stat, readdir } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -65,9 +65,22 @@ export async function buildBrowser({ outDir = distDir, quiet = false } = {}) {
   const extraCss = await readFile(path.join(repoRoot, 'browser', 'extra.css'), 'utf8')
   await writeFile(path.join(out, 'style.css'), `${baseCss}\n${extraCss}`)
 
+  // 4) 静态美术素材（标题页主视觉 hero.webp / 头像 avatar.webp 等），按原文件名放进 assets/
+  const assetDir = path.join(repoRoot, 'browser', 'public-assets')
+  const assetFiles = []
+  try {
+    for (const name of await readdir(assetDir)) {
+      const src = path.join(assetDir, name)
+      const info = await stat(src)
+      if (!info.isFile()) continue
+      await cp(src, path.join(out, 'assets', name))
+      assetFiles.push(`assets/${name}`)
+    }
+  } catch {}
+
   if (!quiet) {
     console.log('[build-browser] 产物已写入', path.relative(repoRoot, out) + '/')
-    for (const rel of ['index.html', 'style.css', 'assets/app.js', 'assets/mods/chaos.js']) {
+    for (const rel of ['index.html', 'style.css', 'assets/app.js', 'assets/mods/chaos.js', ...assetFiles]) {
       console.log(`  - ${rel}  ${await size(path.join(out, rel))}`)
     }
   }

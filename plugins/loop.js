@@ -1,4 +1,4 @@
-// 游戏循环：固定步长权威 tick，驱动所有系统；支持暂停（三选一待选时）与新一局 reset。
+// 游戏循环：固定步长权威 tick，驱动所有系统；支持暂停（三选一待选 / 手动暂停）与新一局 reset。
 // 系统用 (优先级, 名称) 排序，保证插件导入 / apply 顺序不同也不影响模拟确定性。
 // autoStart 时用 ctx.interval（std:timer）按 tickRate 驱动；测试中可关闭并手动 loop.step()。
 
@@ -50,7 +50,7 @@ export function apply(ctx, config = {}) {
   function step(dtOverride) {
     world._beginTick()
     if (!world.active) {
-      const paused = world.status === 'playing' && world.choices.length > 0
+      const paused = world.status === 'playing' && (world.choices.length > 0 || world.manualPaused)
       ctx.emit('game/after-tick', { dt: 0, tick: world.tick, time: world.time, paused })
       return
     }
